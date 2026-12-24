@@ -1,0 +1,15 @@
+<html><head>
+<script src="https://cdn.shopify.com/s/files/1/theme.js"></script>
+<script>(function() {
+  var isLoaded = false;
+  function asyncLoad() {
+    if (isLoaded) return;
+    isLoaded = true;
+    var urls = ["https:\/\/cdn.reviews-app.example\/loader.js?shop=demo-store.myshopify.com","\/\/widgets.chat-app.example\/w.js?id=42\u0026shop=demo-store.myshopify.com"];
+    for (var i = 0; i < urls.length; i++) {
+      var s = document.createElement('script');
+      s.src = urls[i];
+    }
+  };
+})();</script>
+</head><body></body></html>
