@@ -1,7 +1,7 @@
 import json
 import os
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from unittest import mock
 
@@ -9,6 +9,7 @@ import scripttag_check as sc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = open(os.path.join(HERE, "example", "storefront.html")).read()
+PASSWORD_PAGE = open(os.path.join(HERE, "example", "password.html")).read()
 
 
 class StoreTests(unittest.TestCase):
@@ -46,6 +47,31 @@ class StoreTests(unittest.TestCase):
     def test_not_shopify(self):
         with mock.patch.object(sc, "fetch", return_value="<html>hello</html>"):
             self.assertEqual(sc.main(["store", "example.org"]), 2)
+
+    def test_password_protected_store_is_not_reported_clean(self):
+        # example/password.html is a real /password page of a closed development store (store name and token replaced).
+        self.assertTrue(sc.looks_like_shopify(PASSWORD_PAGE))
+        self.assertIsNone(sc.extract_script_tags(PASSWORD_PAGE))
+        out, err = StringIO(), StringIO()
+        with mock.patch.object(sc, "fetch", return_value=PASSWORD_PAGE), redirect_stdout(out), redirect_stderr(err):
+            code = sc.main(["store", "demo-store.example"])
+        self.assertEqual(code, 2)
+        self.assertNotIn("no script tags", out.getvalue() + err.getvalue())
+        self.assertIn("password-protected", err.getvalue())
+
+    def test_password_protected_store_json(self):
+        code, out = self.run_store(PASSWORD_PAGE, "--json")
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(out)["error"], "password_protected")
+
+    def test_password_page_detection(self):
+        self.assertTrue(sc.is_password_page(PASSWORD_PAGE))
+        self.assertTrue(sc.is_password_page(
+            '<form method="post" action="/fr-CA/password"><input type="password" name="password"></form>'))
+        self.assertFalse(sc.is_password_page(FIXTURE))
+        # A login form elsewhere on an open store is not the storefront password page.
+        self.assertFalse(sc.is_password_page(
+            '<form action="/account/login"><input type="password" name="password"></form>'))
 
 
 class CodeTests(unittest.TestCase):

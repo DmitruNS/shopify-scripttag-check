@@ -72,6 +72,18 @@ def looks_like_shopify(html: str) -> bool:
     return "cdn.shopify.com" in html or "Shopify.shop" in html or "shopify-digital-wallet" in html
 
 
+# A closed store answers every page with its /password page (optionally under a locale prefix such as /fr/password).
+# That page carries no script tag loader, so without this check a closed store would look clean.
+PASSWORD_FORM = re.compile(r"""<form\b[^>]*\baction=["'](?:https?://[^"'/]+)?(?:/[a-z]{2}(?:-[A-Za-z]{2})?)?/password["']""", re.I)
+PASSWORD_INPUT = re.compile(r"""<input\b[^>]*\bname=["']password["']""", re.I)
+PASSWORD_MESSAGE = ("this store is password-protected, so its pages can't be checked from outside. "
+                    "Remove the storefront password while you check, or scan the app's source with the code mode.")
+
+
+def is_password_page(html: str) -> bool:
+    return bool(PASSWORD_FORM.search(html) and PASSWORD_INPUT.search(html))
+
+
 def run_store(url: str, as_json: bool) -> int:
     try:
         html = fetch(url)
@@ -80,9 +92,14 @@ def run_store(url: str, as_json: bool) -> int:
         return 2
     tags = extract_script_tags(html)
     if tags is None:
+        if is_password_page(html):
+            if as_json:
+                print(json.dumps({"store": url, "error": "password_protected", "message": PASSWORD_MESSAGE}, indent=2))
+            else:
+                print(f"scripttag_check: {url}: {PASSWORD_MESSAGE}", file=sys.stderr)
+            return 2
         if not looks_like_shopify(html):
-            print(f"scripttag_check: {url} does not look like a Shopify storefront "
-                  "(or the page is password-protected).", file=sys.stderr)
+            print(f"scripttag_check: {url} does not look like a Shopify storefront.", file=sys.stderr)
             return 2
         tags = []
     if as_json:

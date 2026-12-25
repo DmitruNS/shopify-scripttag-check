@@ -30,7 +30,7 @@ Source: https://shopify.dev/changelog/online-store-script-tags-deprecation
 
 The output above comes from `example/storefront.html` in this repo, with made-up app names.
 
-It reads the public page, the same HTML a visitor's browser gets, and pulls the list from the loader Shopify adds to every storefront for script tags. No login, no API key, nothing is installed in the store. A password-protected store can't be checked this way.
+It reads the public page, the same HTML a visitor's browser gets, and pulls the list from the loader Shopify adds to every storefront for script tags. No login, no API key, nothing is installed in the store. A password-protected store can't be checked this way: the scanner recognizes its password page, says so and exits with code 2 instead of reporting the store clean.
 
 A host you don't recognize is often an app you uninstalled whose script tag stayed behind. Those stop on March 1 too, which is fine, but check the list before assuming everything on it still matters.
 
@@ -50,7 +50,7 @@ in a theme app extension, or a web pixel for analytics. Source: https://shopify.
 
 It looks for `scriptTagCreate`, `scriptTagUpdate`, the REST `script_tags.json` resource, `ScriptTag` classes and `display_scope`, in JavaScript, TypeScript, Ruby, Python, PHP, Go, GraphQL, Liquid and config files. `node_modules`, `vendor` and build folders are skipped.
 
-Both modes take `--json`. Exit code is 1 when anything is found, 0 when clean, 2 on errors, so the code check can run in CI.
+Both modes take `--json`. Exit code is 1 when anything is found, 0 when clean, 2 when the check couldn't run (an error, a page that isn't a Shopify storefront, a password-protected store), so the code check can run in CI.
 
 ## What Shopify changed
 
