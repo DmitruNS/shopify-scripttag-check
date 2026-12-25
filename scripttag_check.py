@@ -76,7 +76,7 @@ def looks_like_shopify(html: str) -> bool:
 # That page carries no script tag loader, so without this check a closed store would look clean.
 PASSWORD_FORM = re.compile(r"""<form\b[^>]*\baction=["'](?:https?://[^"'/]+)?(?:/[a-z]{2}(?:-[A-Za-z]{2})?)?/password["']""", re.I)
 PASSWORD_INPUT = re.compile(r"""<input\b[^>]*\bname=["']password["']""", re.I)
-PASSWORD_MESSAGE = ("this store is password-protected, so its pages can't be checked from outside. "
+PASSWORD_MESSAGE = ("This store is password-protected, so its pages can't be checked from outside. "
                     "Remove the storefront password while you check, or scan the app's source with the code mode.")
 
 

@@ -62,7 +62,9 @@ class StoreTests(unittest.TestCase):
     def test_password_protected_store_json(self):
         code, out = self.run_store(PASSWORD_PAGE, "--json")
         self.assertEqual(code, 2)
-        self.assertEqual(json.loads(out)["error"], "password_protected")
+        data = json.loads(out)
+        self.assertEqual(data["error"], "password_protected")
+        self.assertTrue(data["message"].startswith("This store is password-protected"), data["message"])
 
     def test_password_page_detection(self):
         self.assertTrue(sc.is_password_page(PASSWORD_PAGE))
