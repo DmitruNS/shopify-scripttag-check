@@ -75,6 +75,8 @@ python -m unittest -v test_scripttag_check
 
 If you run an app that still injects a script tag, I can move it to an app embed block for a fixed price: theme app extension built, tested on a development store, ready for you to release before March 1. If you own a store and an app on your list hasn't moved, I can check it and tell you what to replace it with. Open an issue titled "Migration help" with the output, and I'll reply with a price and a date.
 
+Fixed prices, the $49 audit and how ordering works are on one page: https://crewzo.dev/scripttags/ If you would rather do it yourself, the step-by-step guide is at https://crewzo.dev/scripttags/guide/
+
 ## License
 
 MIT
