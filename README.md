@@ -11,6 +11,8 @@ One Python file, no dependencies, Python 3.8 or newer.
 
 On December 24, 2026 I ran it against the home pages of five well-known Shopify stores in North America. All five still load script tags, between 2 and 7 each.
 
+No Python at hand? The same check runs in the browser on Apify: [Shopify Script Tag Checker](https://apify.com/dmitruns/shopify-script-tag-checker).
+
 ## Check a store
 
 ```
